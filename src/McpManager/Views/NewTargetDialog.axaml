@@ -27,6 +27,8 @@
                    Tag="VsCode" />
       <RadioButton x:Name="RbOpenCode" GroupName="TargetType" Content="OpenCode"
                    Tag="OpenCode" />
+      <RadioButton x:Name="RbAntigravity" GroupName="TargetType" Content="Antigravity"
+                   Tag="Antigravity" />
       <Separator Margin="0,4" />
       <RadioButton x:Name="RbFolder" GroupName="TargetType" Content="Project folder (choose the folder in the place editor)"
                    Tag="Folder" />
@@ -37,6 +39,7 @@
         <CheckBox x:Name="CbCodex" Content="Codex" />
         <CheckBox x:Name="CbCursor" Content="Cursor" />
         <CheckBox x:Name="CbVsCode" Content="VS Code" />
+        <CheckBox x:Name="CbAntigravity" Content="Antigravity" />
       </WrapPanel>
     </StackPanel>
     <TextBlock x:Name="HarnessError" Text="Choose at least one harness for the project folder."

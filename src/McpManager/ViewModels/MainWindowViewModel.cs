@@ -263,12 +263,12 @@ public partial class MainWindowViewModel : ViewModelBase
         or nameof(TargetFolderViewModel.BridgeArgs) or nameof(TargetFolderViewModel.EnableClaudeCode)
         or nameof(TargetFolderViewModel.EnableClaudeDesktop) or nameof(TargetFolderViewModel.EnableOpenCode)
         or nameof(TargetFolderViewModel.EnableCodex) or nameof(TargetFolderViewModel.EnableCursor)
-        or nameof(TargetFolderViewModel.EnableVsCode)) ScheduleCheck();
+        or nameof(TargetFolderViewModel.EnableVsCode) or nameof(TargetFolderViewModel.EnableAntigravity)) ScheduleCheck();
     if (sender is TargetFolderViewModel target &&
         e.PropertyName is nameof(TargetFolderViewModel.Path) or nameof(TargetFolderViewModel.EnableClaudeCode)
           or nameof(TargetFolderViewModel.EnableClaudeDesktop) or nameof(TargetFolderViewModel.EnableOpenCode)
           or nameof(TargetFolderViewModel.EnableCodex) or nameof(TargetFolderViewModel.EnableCursor)
-          or nameof(TargetFolderViewModel.EnableVsCode))
+          or nameof(TargetFolderViewModel.EnableVsCode) or nameof(TargetFolderViewModel.EnableAntigravity))
     {
       _ = target.RefreshExistingServersAsync(_registry?.Settings, debounce: true);
     }

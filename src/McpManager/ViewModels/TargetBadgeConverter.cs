@@ -47,6 +47,11 @@ public class TargetBadgeConverter : IValueConverter
         return "OPENCODE";
       }
 
+      if (target.IsAntigravity)
+      {
+        return "ANTIGRAVITY";
+      }
+
       if (target.IsClaudeCodeGlobal)
       {
         return "CLAUDE CODE";

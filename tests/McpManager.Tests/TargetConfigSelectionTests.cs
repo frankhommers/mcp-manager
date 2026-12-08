@@ -117,6 +117,7 @@ public class TargetConfigSelectionTests : IDisposable
   [InlineData(TargetClientFlags.Windsurf, "mcp_config.json", "mcpServers")]
   [InlineData(TargetClientFlags.VsCode, ".vscode/mcp.json", "servers")]
   [InlineData(TargetClientFlags.OpenCode, "opencode.jsonc", "mcp")]
+  [InlineData(TargetClientFlags.Antigravity, ".agents/mcp_config.json", "mcpServers")]
   public async Task Reads_ids_in_json_formats_and_ignores_unmarked_and_disabled_entries(
     TargetClientFlags client, string relativePath, string section)
   {
@@ -185,6 +186,25 @@ public class TargetConfigSelectionTests : IDisposable
     ExistingTargetServers result = await new TargetConfigSelectionService(_exportService)
       .ReadAsync(target, new GlobalSettings { CodexConfigPath = path });
     Assert.Equal(server.Id, Assert.Single(result.EnabledServerIds));
+  }
+
+  [Fact]
+  public async Task Empty_antigravity_config_is_treated_as_empty_without_unreadable_error()
+  {
+    string path = Path.Combine(_directory, "mcp_config.json");
+    await File.WriteAllTextAsync(path, string.Empty);
+    TargetFolder target = new()
+    {
+      Path = _directory,
+      IsGlobal = true,
+      EnabledClients = TargetClientFlags.Antigravity,
+    };
+
+    ExistingTargetServers result = await new TargetConfigSelectionService(_exportService).ReadAsync(target);
+
+    Assert.Equal(1, result.ConfigFileCount);
+    Assert.Empty(result.Servers);
+    Assert.Empty(result.UnreadableFiles);
   }
 
   private TargetFolder CreateTarget(TargetClientFlags clients, List<McpServer> servers) => new()

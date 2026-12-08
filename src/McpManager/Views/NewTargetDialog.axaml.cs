@@ -68,8 +68,14 @@ public partial class NewTargetDialog : Window
       RbOpenCode.Opacity = 0.4;
     }
 
+    if (_existingGlobalTypes.Contains(TargetClientFlags.Antigravity))
+    {
+      RbAntigravity.IsEnabled = false;
+      RbAntigravity.Opacity = 0.4;
+    }
+
     // Select first enabled radio button
-    RadioButton[] buttons = [RbClaudeCode, RbClaudeDesktop, RbCodex, RbCursor, RbWindsurf, RbVsCode, RbOpenCode, RbFolder];
+    RadioButton[] buttons = [RbClaudeCode, RbClaudeDesktop, RbCodex, RbCursor, RbWindsurf, RbVsCode, RbOpenCode, RbAntigravity, RbFolder];
     foreach (RadioButton rb in buttons)
     {
       if (rb.IsEnabled)
@@ -82,7 +88,7 @@ public partial class NewTargetDialog : Window
 
   private string? GetSelectedTag()
   {
-    RadioButton[] buttons = [RbClaudeCode, RbClaudeDesktop, RbCodex, RbCursor, RbWindsurf, RbVsCode, RbOpenCode, RbFolder];
+    RadioButton[] buttons = [RbClaudeCode, RbClaudeDesktop, RbCodex, RbCursor, RbWindsurf, RbVsCode, RbOpenCode, RbAntigravity, RbFolder];
     foreach (RadioButton rb in buttons)
     {
       if (rb.IsChecked == true)
@@ -160,6 +166,13 @@ public partial class NewTargetDialog : Window
         EnabledClients = TargetClientFlags.OpenCode,
         IsGlobal = true,
       },
+      "Antigravity" => new TargetFolder
+      {
+        Name = "Antigravity",
+        Path = RegistryService.GetDefaultAntigravityConfigPath(),
+        EnabledClients = TargetClientFlags.Antigravity,
+        IsGlobal = true,
+      },
       "Folder" => new TargetFolder
       {
         Name = "New Project",
@@ -179,7 +192,7 @@ public partial class NewTargetDialog : Window
              {
                (CbClaudeCode, TargetClientFlags.ClaudeCode), (CbOpenCode, TargetClientFlags.OpenCode),
                (CbCodex, TargetClientFlags.Codex), (CbCursor, TargetClientFlags.Cursor),
-               (CbVsCode, TargetClientFlags.VsCode),
+               (CbVsCode, TargetClientFlags.VsCode), (CbAntigravity, TargetClientFlags.Antigravity),
              })
     {
       if (box.IsChecked == true)

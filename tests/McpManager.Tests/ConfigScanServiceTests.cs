@@ -168,6 +168,28 @@ public class ConfigScanServiceTests : IDisposable
     Assert.Single(result, f => f.IsGlobal);
   }
 
+  [Fact]
+  public async Task Finds_antigravity_project_and_global_configs()
+  {
+    string globalDir = Path.Combine(_root, "gemini-config");
+    Write("gemini-config/mcp_config.json", """{"mcpServers":{"global-srv":{"serverUrl":"https://example.test/mcp"}}}""");
+    Write("proj/.agents/mcp_config.json", """{"mcpServers":{"proj-srv":{"command":"node"}}}""");
+    ConfigScanService service = new(new ConfigExportService(), (_) =>
+      [(TargetClientFlags.Antigravity, globalDir)]);
+
+    IReadOnlyList<ScannedFolder> result = await service.ScanAsync([_root], new GlobalSettings());
+
+    ScannedFolder project = Assert.Single(result, f => !f.IsGlobal);
+    Assert.Equal(Path.Combine(_root, "proj"), project.Path);
+    Assert.Equal(TargetClientFlags.Antigravity, project.Clients);
+    Assert.Equal("proj-srv", Assert.Single(project.Servers).Name);
+
+    ScannedFolder global = Assert.Single(result, f => f.IsGlobal);
+    Assert.Equal(TargetClientFlags.Antigravity, global.Clients);
+    Assert.Equal("global-srv", Assert.Single(global.Servers).Name);
+    Assert.Empty(global.UnreadableFiles);
+  }
+
   private async Task<IReadOnlyList<ScannedFolder>> ScanAsync() =>
     await _service.ScanAsync([_root], new GlobalSettings());
 

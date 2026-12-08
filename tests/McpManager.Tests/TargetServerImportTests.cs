@@ -16,15 +16,17 @@ public class TargetServerImportTests
   [InlineData(TargetClientFlags.Windsurf)]
   [InlineData(TargetClientFlags.VsCode)]
   [InlineData(TargetClientFlags.OpenCode)]
+  [InlineData(TargetClientFlags.Antigravity)]
   public void Imports_local_json_servers_with_arguments_environment_directory_tools_and_identity(TargetClientFlags client)
   {
     Guid id = Guid.NewGuid();
     bool openCode = client == TargetClientFlags.OpenCode;
+    string toolsField = client == TargetClientFlags.Antigravity ? "enabledTools" : "alwaysAllow";
     JsonObject config = new()
     {
       ["command"] = openCode ? new JsonArray("test-command", "--flag", "value with spaces") : JsonValue.Create("test-command"),
       ["cwd"] = "/example/working-directory",
-      ["alwaysAllow"] = new JsonArray("read_tool"),
+      [toolsField] = new JsonArray("read_tool"),
       [openCode ? "environment" : "env"] = new JsonObject
       {
         ["SETTING"] = "test-value",
@@ -66,13 +68,14 @@ public class TargetServerImportTests
   [InlineData(TargetClientFlags.Windsurf, null, McpTransportType.StreamableHttp)]
   [InlineData(TargetClientFlags.VsCode, "http", McpTransportType.Http)]
   [InlineData(TargetClientFlags.OpenCode, "remote", McpTransportType.StreamableHttp)]
+  [InlineData(TargetClientFlags.Antigravity, null, McpTransportType.StreamableHttp)]
   public void Imports_remote_json_urls_headers_and_identity(
     TargetClientFlags client, string? type, McpTransportType expectedType)
   {
     Guid id = Guid.NewGuid();
     JsonObject config = new()
     {
-      [client == TargetClientFlags.Windsurf ? "serverUrl" : "url"] = "https://example.test/mcp",
+      [client is TargetClientFlags.Windsurf or TargetClientFlags.Antigravity ? "serverUrl" : "url"] = "https://example.test/mcp",
       ["headers"] = new JsonObject
       {
         ["X-Test-Header"] = "test-value",
@@ -149,5 +152,64 @@ public class TargetServerImportTests
   {
     ExistingTargetServer source = new("invalid", null, true, TargetClientFlags.ClaudeCode, "config.json", config);
     Assert.Throws<InvalidDataException>(() => new ConfigImportService().ImportServer(source));
+  }
+
+  [Fact]
+  public async Task Auto_detect_imports_antigravity_config_with_stdio_remote_and_empty_file()
+  {
+    string directory = Directory.CreateTempSubdirectory("mcp-import-agy-").FullName;
+    try
+    {
+      string configPath = Path.Combine(directory, "mcp_config.json");
+      await File.WriteAllTextAsync(configPath, """
+        {
+          "mcpServers": {
+            "local-tool": {
+              "command": "node",
+              "args": ["server.js"],
+              "cwd": "/work/dir",
+              "env": { "MODE": "dev" },
+              "enabledTools": ["search"]
+            },
+            "remote-api": {
+              "serverUrl": "https://api.example.test/mcp",
+              "headers": { "Authorization": "Bearer secret" }
+            },
+            "remote-url": {
+              "url": "https://alt.example.test/mcp"
+            }
+          }
+        }
+        """);
+
+      ConfigImportService service = new();
+      List<McpServer> imported = await service.ImportAutoDetectAsync(configPath);
+
+      Assert.Equal(3, imported.Count);
+      McpServer local = Assert.Single(imported, s => s.Name == "local-tool");
+      Assert.Equal(McpTransportType.Stdio, local.TransportType);
+      Assert.Equal("node", local.Command);
+      Assert.Equal(["server.js"], local.Args);
+      Assert.Equal("/work/dir", local.WorkingDirectory);
+      Assert.Equal("dev", local.EnvironmentVariables["MODE"]);
+      Assert.Equal(["search"], local.AlwaysAllow);
+
+      McpServer remote = Assert.Single(imported, s => s.Name == "remote-api");
+      Assert.Equal(McpTransportType.StreamableHttp, remote.TransportType);
+      Assert.Equal("https://api.example.test/mcp", remote.Url);
+      Assert.Equal("Bearer secret", remote.HttpHeaders["Authorization"]);
+
+      McpServer remoteUrl = Assert.Single(imported, s => s.Name == "remote-url");
+      Assert.Equal(McpTransportType.StreamableHttp, remoteUrl.TransportType);
+      Assert.Equal("https://alt.example.test/mcp", remoteUrl.Url);
+
+      string emptyPath = Path.Combine(directory, "empty.json");
+      await File.WriteAllTextAsync(emptyPath, string.Empty);
+      Assert.Empty(await service.ImportAutoDetectAsync(emptyPath));
+    }
+    finally
+    {
+      Directory.Delete(directory, recursive: true);
+    }
   }
 }

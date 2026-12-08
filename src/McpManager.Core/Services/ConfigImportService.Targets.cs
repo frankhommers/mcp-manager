@@ -31,6 +31,12 @@ public partial class ConfigImportService
 
     bool isOpenCode = source.Client == TargetClientFlags.OpenCode;
     bool isCodex = source.Client == TargetClientFlags.Codex;
+    string toolsField = source.Client switch
+    {
+      TargetClientFlags.Codex => "enabled_tools",
+      TargetClientFlags.Antigravity => "enabledTools",
+      _ => "alwaysAllow",
+    };
     string? type = config["type"]?.GetValue<string>()?.ToLowerInvariant();
     string? url = config["url"]?.GetValue<string>() ?? config["serverUrl"]?.GetValue<string>();
     McpServer server = new()
@@ -40,7 +46,7 @@ public partial class ConfigImportService
       WorkingDirectory = config["cwd"]?.GetValue<string>(),
       EnvironmentVariables = ReadStringValues(config[isOpenCode ? "environment" : "env"]),
       HttpHeaders = ReadStringValues(config[isCodex ? "http_headers" : "headers"]),
-      AlwaysAllow = ReadStringList(config[isCodex ? "enabled_tools" : "alwaysAllow"]),
+      AlwaysAllow = ReadStringList(config[toolsField]),
     };
 
     if (string.IsNullOrWhiteSpace(server.DisplayName))

@@ -6,7 +6,7 @@ A cross-platform desktop application for managing Model Context Protocol (MCP) s
 
 - **Multi-Server Management**: Configure stdio, HTTP, SSE, and Streamable HTTP MCP servers in one place
 - **Servers × Places Overview**: One matrix of servers and places; one checkbox includes a server in a place
-- **Places**: Deploy to global harnesses (Claude Code, Claude Desktop, OpenCode, Codex, Cursor, VS Code, Windsurf)
+- **Places**: Deploy to global harnesses (Claude Code, Claude Desktop, OpenCode, Codex, Cursor, VS Code, Windsurf, Antigravity)
   or to project folders with one or more harnesses
 - **Disk State**: The matrix shows what is in your project configs, with unknown servers and differences, without touching the files
 - **Save and Deploy**: Store changes in MCP Manager, then deploy them to the harness config files when you choose
@@ -113,7 +113,7 @@ Clipboard and Quick Export are one-time destinations under the **Export…** men
 
 ### Places with several harnesses
 
-A project place can cover several harnesses in the same folder (Claude Code, OpenCode, Codex, Cursor, VS Code).
+A project place can cover several harnesses in the same folder (Claude Code, OpenCode, Codex, Cursor, VS Code, Antigravity).
 Tick them in the place editor. Every harness of a place gets the same servers; each config file is deployed and
 checked for external changes on its own. The place editor lists every config file it writes.
 
@@ -208,6 +208,9 @@ instead of silently resetting data. Client configuration files retain their norm
 Project-local Codex places write `<project>/.codex/config.toml`; global Codex writes `~/.codex/config.toml`
 or the configured global path. Project-local settings do not modify global settings. Codex only loads project
 config for trusted projects.
+
+Project-local Antigravity places write `<project>/.agents/mcp_config.json`; global Antigravity writes
+`~/.gemini/config/mcp_config.json` (shared by Antigravity CLI, App, and IDE).
 
 Managed entries use stable IDs (`MCP_MANAGER_ID` in stdio environments or `X-MCP-Manager-Id` in HTTP headers).
 Renaming a server replaces its previous managed entry; deselecting it removes that managed entry on deploy.

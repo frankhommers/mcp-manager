@@ -17,6 +17,7 @@ public class ConfigExportService : IConfigExportService
   private readonly CursorConfigGenerator _cursorGen = new();
   private readonly WindsurfConfigGenerator _windsurfGen = new();
   private readonly VsCodeConfigGenerator _vsCodeGen = new();
+  private readonly AntigravityConfigGenerator _antigravityGen = new();
 
   public Dictionary<TargetClientFlags, string> GetConfigFilePaths(
     TargetFolder target, GlobalSettings? settings = null)
@@ -31,6 +32,7 @@ public class ConfigExportService : IConfigExportService
       [TargetClientFlags.Windsurf] = _windsurfGen,
       [TargetClientFlags.VsCode] = _vsCodeGen,
       [TargetClientFlags.ClaudeCodeGlobal] = _claudeCodeGlobalGen,
+      [TargetClientFlags.Antigravity] = _antigravityGen,
     };
     Dictionary<TargetClientFlags, string> paths = new();
     foreach ((TargetClientFlags client, IConfigGenerator generator) in generators)
@@ -46,6 +48,8 @@ public class ConfigExportService : IConfigExportService
           settings?.CodexConfigPath ?? RegistryService.GetDefaultCodexConfigPath(),
         TargetClientFlags.Codex => Path.Combine(target.Path, ".codex", "config.toml"),
         TargetClientFlags.ClaudeCodeGlobal => RegistryService.GetDefaultClaudeCodeGlobalConfigPath(),
+        TargetClientFlags.Antigravity when target.IsGlobal =>
+          Path.Combine(target.Path, _antigravityGen.ConfigFileName),
         _ => GetConfigFilePath(target.Path, generator),
       };
     }
@@ -262,6 +266,14 @@ public class ConfigExportService : IConfigExportService
       JsonNode exportedServers = JsonNode.Parse(result[claudeCodeGlobalPath])!["mcpServers"]!;
       result[settingsPath] = GenerateClaudeCodePermissionsPreview(
         serverList.Where(s => ManagedServerIdentity.Read(exportedServers[s.Name]) == s.Id), toolOverrides);
+    }
+
+    if (target.EnabledClients.HasFlag(TargetClientFlags.Antigravity))
+    {
+      string path = paths[TargetClientFlags.Antigravity];
+      result[path] = GenerateMergedConfig(
+        path, _antigravityGen, serverList, envOverrides, toolOverrides, bridgeArgs, resolutions,
+        TargetClientFlags.Antigravity, target.AdoptedServerNames);
     }
 
     return result;

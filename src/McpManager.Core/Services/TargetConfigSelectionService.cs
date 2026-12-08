@@ -61,6 +61,11 @@ public class TargetConfigSelectionService(IConfigExportService exportService)
 
   private static List<ExistingTargetServer> ReadJson(string content, TargetClientFlags client, string path)
   {
+    if (string.IsNullOrWhiteSpace(content))
+    {
+      return [];
+    }
+
     JsonObject root = JsonNode.Parse(content, documentOptions: new JsonDocumentOptions
     {
       CommentHandling = JsonCommentHandling.Skip,

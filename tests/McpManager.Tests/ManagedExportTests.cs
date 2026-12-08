@@ -18,6 +18,7 @@ public class ManagedExportTests : IDisposable
   [InlineData(TargetClientFlags.Windsurf, "mcp_config.json", "mcpServers")]
   [InlineData(TargetClientFlags.VsCode, ".vscode/mcp.json", "servers")]
   [InlineData(TargetClientFlags.OpenCode, "opencode.jsonc", "mcp")]
+  [InlineData(TargetClientFlags.Antigravity, ".agents/mcp_config.json", "mcpServers")]
   public async Task Json_export_preserves_unmanaged_config_and_reconciles_owned_servers(
     TargetClientFlags client, string relativePath, string section)
   {
@@ -285,6 +286,7 @@ public class ManagedExportTests : IDisposable
   [InlineData("windsurf")]
   [InlineData("vscode")]
   [InlineData("opencode")]
+  [InlineData("antigravity")]
   public void Stdio_marker_cannot_be_overridden_and_keeps_user_environment(string client)
   {
     IConfigGenerator generator = client switch
@@ -294,6 +296,7 @@ public class ManagedExportTests : IDisposable
       "windsurf" => new WindsurfConfigGenerator(),
       "vscode" => new VsCodeConfigGenerator(),
       "opencode" => new OpenCodeConfigGenerator(),
+      "antigravity" => new AntigravityConfigGenerator(),
       _ => new ClaudeCodeConfigGenerator(),
     };
     McpServer server = CreateServer();
@@ -311,6 +314,28 @@ public class ManagedExportTests : IDisposable
     Assert.Equal(server.Id, ManagedServerIdentity.Read(config));
     Assert.Equal("preserved", config[client == "opencode" ? "environment" : "env"]!["USER_SETTING"]!.GetValue<string>());
     Assert.False(server.EnvironmentVariables.ContainsKey(ManagedServerIdentity.EnvironmentKey));
+  }
+
+  [Fact]
+  public async Task Antigravity_export_handles_existing_empty_config_file()
+  {
+    string path = Path.Combine(_directory, "mcp_config.json");
+    await File.WriteAllTextAsync(path, string.Empty);
+    McpServer server = CreateServer();
+    TargetFolder target = new()
+    {
+      Path = _directory,
+      IsGlobal = true,
+      EnabledClients = TargetClientFlags.Antigravity,
+      EnabledServers = [server.Id],
+    };
+
+    ConfigExportService service = new();
+    await service.ExportAsync(target, [server]);
+
+    JsonObject root = JsonNode.Parse(await File.ReadAllTextAsync(path))!.AsObject();
+    Assert.Equal(server.Url, root["mcpServers"]![server.Name]!["serverUrl"]!.GetValue<string>());
+    Assert.Equal(server.Id, ManagedServerIdentity.Read(root["mcpServers"]![server.Name]));
   }
 
   private TargetFolder CreateTarget(TargetClientFlags client, McpServer server) => new()

@@ -34,6 +34,7 @@ public partial class TargetFolderViewModel : ViewModelBase
       EnableCodex = value.HasFlag(TargetClientFlags.Codex);
       EnableCursor = value.HasFlag(TargetClientFlags.Cursor);
       EnableVsCode = value.HasFlag(TargetClientFlags.VsCode);
+      EnableAntigravity = value.HasFlag(TargetClientFlags.Antigravity);
     }
     finally
     {
@@ -56,9 +57,11 @@ public partial class TargetFolderViewModel : ViewModelBase
     (TargetClientFlags.Cursor, "Cursor"),
     (TargetClientFlags.VsCode, "VS Code"),
     (TargetClientFlags.Windsurf, "Windsurf"),
+    (TargetClientFlags.Antigravity, "Antigravity"),
   ];
   private const TargetClientFlags PermissionClients = TargetClientFlags.Codex | TargetClientFlags.ClaudeCode
-    | TargetClientFlags.ClaudeCodeGlobal | TargetClientFlags.ClaudeDesktop | TargetClientFlags.Windsurf;
+    | TargetClientFlags.ClaudeCodeGlobal | TargetClientFlags.ClaudeDesktop | TargetClientFlags.Windsurf
+    | TargetClientFlags.Antigravity;
   public string ClientName
   {
     get
@@ -182,6 +185,8 @@ public partial class TargetFolderViewModel : ViewModelBase
 
   [ObservableProperty] private bool _enableVsCode;
 
+  [ObservableProperty] private bool _enableAntigravity;
+
   partial void OnEnableClaudeCodeChanged(bool value) => SyncSelectedClient();
 
   partial void OnEnableClaudeDesktopChanged(bool value) => SyncSelectedClient();
@@ -193,6 +198,8 @@ public partial class TargetFolderViewModel : ViewModelBase
   partial void OnEnableCursorChanged(bool value) => SyncSelectedClient();
 
   partial void OnEnableVsCodeChanged(bool value) => SyncSelectedClient();
+
+  partial void OnEnableAntigravityChanged(bool value) => SyncSelectedClient();
 
   private void SyncSelectedClient()
   {
@@ -234,6 +241,8 @@ public partial class TargetFolderViewModel : ViewModelBase
 
   public bool IsClaudeCodeGlobal => IsGlobal && _model.EnabledClients.HasFlag(TargetClientFlags.ClaudeCodeGlobal);
 
+  public bool IsAntigravity => IsGlobal && _model.EnabledClients.HasFlag(TargetClientFlags.Antigravity);
+
   /// <summary>
   /// Selected clipboard format as string for RadioButton binding.
   /// Maps to/from EnabledClients flags ensuring exactly one is set.
@@ -244,6 +253,7 @@ public partial class TargetFolderViewModel : ViewModelBase
     {
       if (EnableClaudeDesktop) return "ClaudeDesktop";
       if (EnableOpenCode) return "OpenCode";
+      if (EnableAntigravity) return "Antigravity";
       return "ClaudeCode";
     }
     set
@@ -251,6 +261,7 @@ public partial class TargetFolderViewModel : ViewModelBase
       EnableClaudeCode = value == "ClaudeCode";
       EnableClaudeDesktop = value == "ClaudeDesktop";
       EnableOpenCode = value == "OpenCode";
+      EnableAntigravity = value == "Antigravity";
       EnableCodex = false;
       OnPropertyChanged();
     }
@@ -304,6 +315,7 @@ public partial class TargetFolderViewModel : ViewModelBase
     _enableCodex = model.EnabledClients.HasFlag(TargetClientFlags.Codex);
     _enableCursor = model.EnabledClients.HasFlag(TargetClientFlags.Cursor);
     _enableVsCode = model.EnabledClients.HasFlag(TargetClientFlags.VsCode);
+    _enableAntigravity = model.EnabledClients.HasFlag(TargetClientFlags.Antigravity);
     _bridgeArgs = model.BridgeArgs;
     ServerSelections.CollectionChanged += OnSelectionCollectionChanged;
 
@@ -462,6 +474,7 @@ public partial class TargetFolderViewModel : ViewModelBase
     if (EnableCodex) clients |= TargetClientFlags.Codex;
     if (EnableCursor) clients |= TargetClientFlags.Cursor;
     if (EnableVsCode) clients |= TargetClientFlags.VsCode;
+    if (EnableAntigravity) clients |= TargetClientFlags.Antigravity;
     return clients;
   }
 

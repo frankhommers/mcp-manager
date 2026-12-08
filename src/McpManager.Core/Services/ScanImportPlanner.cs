@@ -416,6 +416,7 @@ public class ScanImportPlanner(IConfigImportService importService, IConfigExport
         TargetClientFlags.Cursor => "Cursor",
         TargetClientFlags.Windsurf => "Windsurf",
         TargetClientFlags.VsCode => "VS Code",
+        TargetClientFlags.Antigravity => "Antigravity",
         _ => folder.Clients.ToString(),
       };
     }

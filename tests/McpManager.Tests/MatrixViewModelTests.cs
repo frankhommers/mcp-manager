@@ -113,7 +113,7 @@ public class MatrixViewModelTests
 
     Assert.Equal(["CC"], matrix.Columns.Single(c => c.Place == claude).Chips);
     Assert.Equal(["CC", "OC"], matrix.Choices.Single(c => c.Column?.Place == both).Chips);
-    Assert.Equal(["CC", "CD", "OC", "CX", "CU", "VS", "WS"], matrix.Choices.Single(c => c.Column?.Place == many).Chips);
+    Assert.Equal(["CC", "CD", "OC", "CX", "CU", "VS", "WS", "AG"], matrix.Choices.Single(c => c.Column?.Place == many).Chips);
   }
 
   [Fact]

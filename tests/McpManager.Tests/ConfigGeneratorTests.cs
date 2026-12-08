@@ -87,6 +87,78 @@ public class ConfigGeneratorTests
   }
 
   [Fact]
+  public void Antigravity_uses_native_remote_transport_with_server_url_and_headers()
+  {
+    JsonObject server = GetJsonServer(new AntigravityConfigGenerator().GenerateConfig([CreateRemoteServer()]));
+
+    Assert.Equal("https://example.test/mcp", server["serverUrl"]?.GetValue<string>());
+    Assert.Equal("Bearer secret token", server["headers"]?["Authorization"]?.GetValue<string>());
+    Assert.Null(server["type"]);
+    Assert.Null(server["command"]);
+    Assert.Null(server["env"]);
+    Assert.Null(server["enabledTools"]);
+  }
+
+  [Fact]
+  public void Antigravity_emits_stdio_cwd_and_enabled_tools()
+  {
+    McpServer stdio = new()
+    {
+      Name = "local",
+      TransportType = McpTransportType.Stdio,
+      Command = "npx",
+      Args = ["-y", "example-mcp"],
+      WorkingDirectory = "/work/project",
+      EnvironmentVariables = new Dictionary<string, string> { ["API_KEY"] = "secret" },
+      AlwaysAllow = ["read_file", "list_dir"],
+    };
+
+    JsonObject server = GetJsonServer(new AntigravityConfigGenerator().GenerateConfig([stdio]), "local");
+
+    Assert.Equal("npx", server["command"]?.GetValue<string>());
+    Assert.Equal(["-y", "example-mcp"], server["args"]!.AsArray().Select(a => a!.GetValue<string>()).ToArray());
+    Assert.Equal("/work/project", server["cwd"]?.GetValue<string>());
+    Assert.Equal("secret", server["env"]?["API_KEY"]?.GetValue<string>());
+    Assert.Equal(["read_file", "list_dir"], server["enabledTools"]!.AsArray().Select(a => a!.GetValue<string>()).ToArray());
+    Assert.Null(server["alwaysAllow"]);
+
+    JsonObject overridden = GetJsonServer(
+      new AntigravityConfigGenerator().GenerateConfig([stdio], toolOverrides: new() { [stdio.Id] = [] }), "local");
+    Assert.Empty(overridden["enabledTools"]!.AsArray());
+  }
+
+  [Fact]
+  public void Antigravity_uses_global_and_project_config_paths()
+  {
+    ConfigExportService service = new();
+    string globalDir = Path.Combine(Path.GetTempPath(), "antigravity-global");
+    string projectDir = Path.Combine(Path.GetTempPath(), "antigravity-project");
+
+    TargetFolder globalTarget = new()
+    {
+      Path = globalDir,
+      IsGlobal = true,
+      EnabledClients = TargetClientFlags.Antigravity,
+    };
+    TargetFolder projectTarget = new()
+    {
+      Path = projectDir,
+      IsGlobal = false,
+      EnabledClients = TargetClientFlags.Antigravity,
+    };
+
+    Assert.Equal(
+      Path.Combine(globalDir, "mcp_config.json"),
+      service.GetConfigFilePaths(globalTarget)[TargetClientFlags.Antigravity]);
+    Assert.Equal(
+      Path.Combine(projectDir, ".agents", "mcp_config.json"),
+      service.GetConfigFilePaths(projectTarget)[TargetClientFlags.Antigravity]);
+    Assert.EndsWith(
+      Path.Combine(".gemini", "config"),
+      RegistryService.GetDefaultAntigravityConfigPath());
+  }
+
+  [Fact]
   public void VsCode_uses_root_servers_and_omits_remote_environment()
   {
     JsonObject root = JsonNode.Parse(new VsCodeConfigGenerator().GenerateConfig([CreateRemoteServer()]))!.AsObject();

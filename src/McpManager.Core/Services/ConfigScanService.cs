@@ -18,6 +18,7 @@ public class ConfigScanService(
     (TargetClientFlags.Codex, [Path.Combine(".codex", "config.toml")]),
     (TargetClientFlags.Cursor, [Path.Combine(".cursor", "mcp.json")]),
     (TargetClientFlags.VsCode, [Path.Combine(".vscode", "mcp.json")]),
+    (TargetClientFlags.Antigravity, [Path.Combine(".agents", "mcp_config.json")]),
   ];
 
   private readonly TargetConfigSelectionService _selectionService = new(exportService);
@@ -149,5 +150,6 @@ public class ConfigScanService(
     (TargetClientFlags.ClaudeDesktop,
       Path.GetDirectoryName(settings.ClaudeDesktopConfigPath ?? RegistryService.GetDefaultClaudeDesktopConfigPath())
       ?? ""),
+    (TargetClientFlags.Antigravity, RegistryService.GetDefaultAntigravityConfigPath()),
   ];
 }

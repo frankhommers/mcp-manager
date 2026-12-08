@@ -1191,7 +1191,7 @@
                                                 <StackPanel Spacing="6">
                                                     <TextBlock Text="Client support" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource SystemAccentColor}" FontSize="12" />
-                                                    <TextBlock Text="Claude Code, Codex, Cursor, VS Code, OpenCode, and Windsurf use native remote MCP transport with headers."
+                                                    <TextBlock Text="Claude Code, Codex, Cursor, VS Code, OpenCode, Windsurf, and Antigravity use native remote MCP transport with headers."
                                                                Opacity="0.75" FontSize="12"
                                                                TextWrapping="Wrap" />
                                                     <TextBlock Text="Claude Desktop still needs the bridge command from Settings for non-stdio servers."
@@ -1284,6 +1284,7 @@
                                         <CheckBox Content="Codex" IsChecked="{Binding SelectedTarget.EnableCodex}" />
                                         <CheckBox Content="Cursor" IsChecked="{Binding SelectedTarget.EnableCursor}" />
                                         <CheckBox Content="VS Code" IsChecked="{Binding SelectedTarget.EnableVsCode}" />
+                                        <CheckBox Content="Antigravity" IsChecked="{Binding SelectedTarget.EnableAntigravity}" />
                                       </WrapPanel>
                                     </StackPanel>
                                     <TextBlock Text="{Binding SelectedTarget.ClientName}" IsVisible="{Binding SelectedTarget.IsGlobal}" />
@@ -1298,6 +1299,7 @@
                                       <CheckBox Content="Claude Code" IsChecked="{Binding SelectedTarget.EnableClaudeCode}" />
                                       <CheckBox Content="Codex" IsChecked="{Binding SelectedTarget.EnableCodex}" />
                                       <CheckBox Content="OpenCode" IsChecked="{Binding SelectedTarget.EnableOpenCode}" />
+                                      <CheckBox Content="Antigravity" IsChecked="{Binding SelectedTarget.EnableAntigravity}" />
                                     </StackPanel>
                                     <ComboBox IsVisible="{Binding SelectedTarget.IsClipboard}" SelectedItem="{Binding SelectedTarget.SelectedClipboardFormat}" ItemsSource="{Binding ClipboardFormats}" />
                                   </StackPanel>

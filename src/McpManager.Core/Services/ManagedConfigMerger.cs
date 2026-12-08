@@ -53,8 +53,10 @@ public static class ManagedConfigMerger
       CommentHandling = JsonCommentHandling.Skip,
       AllowTrailingCommas = true,
     };
-    JsonObject root = JsonNode.Parse(existing, documentOptions: options) as JsonObject
-                      ?? throw new InvalidDataException($"Expected a configuration object in '{filePath}'.");
+    JsonObject root = string.IsNullOrWhiteSpace(existing)
+      ? new JsonObject()
+      : JsonNode.Parse(existing, documentOptions: options) as JsonObject
+        ?? throw new InvalidDataException($"Expected a configuration object in '{filePath}'.");
     JsonObject desiredRoot = JsonNode.Parse(generated)!.AsObject();
     JsonObject desired = desiredRoot[section]?.AsObject() ?? new JsonObject();
     JsonObject current = root[section]?.AsObject() ?? new JsonObject();

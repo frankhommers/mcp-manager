@@ -108,6 +108,31 @@ public class PlaceEditorTests : IDisposable
     Assert.False(place.EnableOpenCode);
     Assert.True(place.EnableCodex);
     Assert.Equal(Path.Combine(Project, ".codex", "config.toml"), place.ConfigFilePath);
+
+    place.EnableAntigravity = true;
+
+    Assert.Equal(TargetClientFlags.Codex | TargetClientFlags.Antigravity, place.SelectedClient);
+    Assert.Equal(["CX", "AG"], matrix.Columns.Single().Chips);
+    Assert.Equal("Codex + Antigravity", place.ClientName);
+    Assert.Equal(
+      string.Join(Environment.NewLine,
+        Path.Combine(Project, ".codex", "config.toml"),
+        Path.Combine(Project, ".agents", "mcp_config.json")),
+      place.ConfigFilePath);
+
+    TargetFolderViewModel globalAntigravity = new(
+      new TargetFolder
+      {
+        Name = "Antigravity",
+        Path = Path.Combine(_directory, "gemini-config"),
+        IsGlobal = true,
+        EnabledClients = TargetClientFlags.Antigravity,
+      },
+      [_alpha]);
+    Assert.True(globalAntigravity.IsAntigravity);
+    Assert.Equal("ANTIGRAVITY", TargetBadgeConverter.Instance.Convert(globalAntigravity, typeof(string), null, System.Globalization.CultureInfo.InvariantCulture));
+    Assert.Equal(Path.Combine(_directory, "gemini-config", "mcp_config.json"), globalAntigravity.ConfigFilePath);
+    Assert.Contains("Tool preferences are exported", globalAntigravity.PermissionSupport);
   }
 
   [Fact]

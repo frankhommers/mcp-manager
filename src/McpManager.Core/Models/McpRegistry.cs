@@ -87,7 +87,8 @@ public enum TargetClientFlags
   Windsurf = 32,
   VsCode = 64,
   ClaudeCodeGlobal = 128,
-  All = ClaudeCode | ClaudeDesktop | OpenCode | Codex | Cursor | Windsurf | VsCode | ClaudeCodeGlobal,
+  Antigravity = 256,
+  All = ClaudeCode | ClaudeDesktop | OpenCode | Codex | Cursor | Windsurf | VsCode | ClaudeCodeGlobal | Antigravity,
 }
 
 public class GlobalSettings

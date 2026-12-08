@@ -12,7 +12,7 @@ namespace McpManager.ViewModels;
 
 public partial class MainWindowViewModel
 {
-  public string[] ClipboardFormats { get; } = ["ClaudeCode", "ClaudeDesktop", "OpenCode"];
+  public string[] ClipboardFormats { get; } = ["ClaudeCode", "ClaudeDesktop", "OpenCode", "Antigravity"];
   public ObservableCollection<ProfileViewModel> Profiles { get; } = [];
   public IEnumerable<TargetFolderViewModel> ManagedTargets => TargetFolders.Where(t => t.IsManagedTarget)
     .OrderBy(t => t.Scope).ThenBy(t => t.Name);

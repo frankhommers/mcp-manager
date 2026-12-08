@@ -17,6 +17,7 @@ public partial class PlaceColumnViewModel : ViewModelBase
     (TargetClientFlags.Cursor, "CU"),
     (TargetClientFlags.VsCode, "VS"),
     (TargetClientFlags.Windsurf, "WS"),
+    (TargetClientFlags.Antigravity, "AG"),
   ];
 
   [ObservableProperty]

@@ -144,6 +144,12 @@ public class RegistryService : IRegistryService
     return Path.Combine(home, ".claude.json");
   }
 
+  public static string GetDefaultAntigravityConfigPath()
+  {
+    string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    return Path.Combine(home, ".gemini", "config");
+  }
+
   public static IReadOnlyList<string> GetDefaultScanRoots(GlobalSettings settings)
   {
     if (settings.ScanRoots.Count > 0)

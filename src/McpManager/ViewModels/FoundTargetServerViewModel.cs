@@ -16,6 +16,7 @@ public sealed record FoundTargetServerViewModel(ExistingTargetServer Source)
     TargetClientFlags.Cursor => "Cursor",
     TargetClientFlags.Windsurf => "Windsurf",
     TargetClientFlags.VsCode => "VS Code",
+    TargetClientFlags.Antigravity => "Antigravity",
     _ => Source.Client.ToString(),
   };
 

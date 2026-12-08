@@ -11,8 +11,13 @@ public partial class ConfigImportService : IConfigImportService
   public async Task<List<McpServer>> ImportFromClaudeCodeAsync(string filePath)
   {
     string json = await File.ReadAllTextAsync(filePath);
-    JsonNode? root = JsonNode.Parse(json);
     List<McpServer> servers = new();
+    if (string.IsNullOrWhiteSpace(json))
+    {
+      return servers;
+    }
+
+    JsonNode? root = JsonNode.Parse(json);
 
     JsonObject? mcpServers = root?["mcpServers"]?.AsObject();
     if (mcpServers == null)
@@ -34,17 +39,18 @@ public partial class ConfigImportService : IConfigImportService
       };
 
       // Determine transport type
-      string? type = serverNode["type"]?.GetValue<string>();
-      if (type != null)
+      string? type = serverNode["type"]?.GetValue<string>()?.ToLowerInvariant();
+      string? url = serverNode["url"]?.GetValue<string>() ?? serverNode["serverUrl"]?.GetValue<string>();
+      if (type is not ("stdio" or "local") && (type != null || url != null))
       {
-        server.TransportType = type.ToLowerInvariant() switch
+        server.TransportType = type switch
         {
           "http" => McpTransportType.Http,
           "sse" => McpTransportType.Sse,
-          "streamable-http" => McpTransportType.StreamableHttp,
+          "streamable-http" or null => McpTransportType.StreamableHttp,
           _ => McpTransportType.Http,
         };
-        server.Url = serverNode["url"]?.GetValue<string>();
+        server.Url = url;
 
         // HTTP headers
         JsonObject? headers = serverNode["headers"]?.AsObject();
@@ -64,6 +70,7 @@ public partial class ConfigImportService : IConfigImportService
         // Stdio server
         server.TransportType = McpTransportType.Stdio;
         server.Command = serverNode["command"]?.GetValue<string>();
+        server.WorkingDirectory = serverNode["cwd"]?.GetValue<string>();
 
         JsonArray? args = serverNode["args"]?.AsArray();
         if (args != null)
@@ -85,8 +92,8 @@ public partial class ConfigImportService : IConfigImportService
         }
       }
 
-      // Always-allow tools
-      JsonArray? alwaysAllow = serverNode["alwaysAllow"]?.AsArray();
+      // Always-allow / enabled tools
+      JsonArray? alwaysAllow = (serverNode["alwaysAllow"] ?? serverNode["enabledTools"])?.AsArray();
       if (alwaysAllow != null)
       {
         server.AlwaysAllow = alwaysAllow
@@ -282,6 +289,11 @@ public partial class ConfigImportService : IConfigImportService
 
     // Try to detect from content
     string json = await File.ReadAllTextAsync(filePath);
+    if (string.IsNullOrWhiteSpace(json))
+    {
+      return [];
+    }
+
     JsonNode? root = JsonNode.Parse(json);
 
     if (root?["mcpServers"] != null)
